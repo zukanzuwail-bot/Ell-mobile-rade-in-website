@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPhone Trade-In Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 1000px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0071e3 0%, #0056b3 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .calculator {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .calculator {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+        
+        .form-section {
+            background-color: #f9f9f9;
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .form-section h2 {
+            color: #0071e3;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #d2d2d7;
+            border-radius: 10px;
+            font-size: 16px;
+            background-color: white;
+            transition: all 0.3s;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #0071e3;
+            box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.2);
+        }
+        
+        .bonus-note {
+            background-color: #e8f4ff;
+            border-left: 4px solid #0071e3;
+            padding: 12px;
+            margin-top: 20px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .result-section {
+            background-color: #f0f7ff;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .result-section h2 {
+            color: #0071e3;
+            margin-bottom: 20px;
+            font-size: 20px;
+            text-align: center;
+        }
+        
+        .price-display {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .final-price {
+            font-size: 42px;
+            font-weight: bold;
+            color: #0071e3;
+            margin: 10px 0;
+        }
+        
+        .price-label {
+            font-size: 16px;
+            color: #666;
+        }
+        
+        .breakdown {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .breakdown-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(135deg, #0071e3 0%, #0056b3 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 113, 227, 0.3);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 15px;
+            font-size: 14px;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .model-info {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>iPhone Trade-In Calculator</h1>
+            <p>Calculate your final price after trade-in value and bonus</p>
+        </div>
+        
+        <div class="calculator">
+            <div class="form-section">
+                <h2>Select Your Devices</h2>
+                
+                <div class="form-group">
+                    <label for="new-iphone">New iPhone Model:</label>
+                    <select id="new-iphone">
+                        <option value="">-- Select New iPhone --</option>
+                        <!-- iPhone 13 -->
+                        <optgroup label="iPhone 13">
+                            <option value="3610">iPhone 13 128GB - MVR 3,610</option>
+                        </optgroup>
+                        
+                        <!-- iPhone 14 Series -->
+                        <optgroup label="iPhone 14 Series">
+                            <option value="4580">iPhone 14 128GB - MVR 4,580</option>
+                            <option value="5130">iPhone 14 256GB - MVR 5,130</option>
+                            <option value="5550">iPhone 14 Plus 128GB - MVR 5,550</option>
+                            <option value="5550">iPhone 14 Plus 256GB - MVR 5,550</option>
+                            <option value="6110">iPhone 14 Plus 512GB - MVR 6,110</option>
+                            <option value="6520">iPhone 14 Pro 128GB - MVR 6,520</option>
+                            <option value="6520">iPhone 14 Pro 256GB - MVR 6,520</option>
+                            <option value="6940">iPhone 14 Pro 512GB - MVR 6,940</option>
+                            <option value="7630">iPhone 14 Pro 1TB - MVR 7,630</option>
+                            <option value="8330">iPhone 14 Pro Max 128GB - MVR 8,330</option>
+                            <option value="7630">iPhone 14 Pro Max 256GB - MVR 7,630</option>
+                            <option value="8190">iPhone 14 Pro Max 512GB - MVR 8,190</option>
+                            <option value="8600">iPhone 14 Pro Max 1TB - MVR 8,600</option>
+                        </optgroup>
+                        
+                        <!-- iPhone 15 Series -->
+                        <optgroup label="iPhone 15 Series">
+                            <option value="5970">iPhone 15 128GB - MVR 5,970</option>
+                            <option value="6520">iPhone 15 256GB - MVR 6,520</option>
+                            <option value="6940">iPhone 15 512GB - MVR 6,940</option>
+                            <option value="6520">iPhone 15 Plus 128GB - MVR 6,520</option>
+                            <option value="6940">iPhone 15 Plus 256GB - MVR 6,940</option>
+                            <option value="7220">iPhone 15 Plus 512GB - MVR 7,220</option>
+                            <option value="8880">iPhone 15 Pro 128GB - MVR 8,880</option>
+                            <option value="9300">iPhone 15 Pro 256GB - MVR 9,300</option>
+                            <option value="9710">iPhone 15 Pro 512GB - MVR 9,710</option>
+                            <option value="10410">iPhone 15 Pro 1TB - MVR 10,410</option>
+                            <option value="9990">iPhone 15 Pro Max 256GB - MVR 9,990</option>
+                            <option value="10550">iPhone 15 Pro Max 512GB - MVR 10,550</option>
+                            <option value="10960">iPhone 15 Pro Max 1TB - MVR 10,960</option>
+                        </optgroup>
+                        
+                        <!-- iPhone 16 Series -->
+                        <optgroup label="iPhone 16 Series">
+                            <option value="7490">iPhone 16 128GB - MVR 7,490</option>
+                            <option value="8190">iPhone 16 256GB - MVR 8,190</option>
+                            <option value="8600">iPhone 16 512GB - MVR 8,600</option>
+                            <option value="8330">iPhone 16 Plus 128GB - MVR 8,330</option>
+                            <option value="8880">iPhone 16 Plus 256GB - MVR 8,880</option>
+                            <option value="9300">iPhone 16 Plus 512GB - MVR 9,300</option>
+                            <option value="11100">iPhone 16 Pro 128GB - MVR 11,100</option>
+                            <option value="11800">iPhone 16 Pro 256GB - MVR 11,800</option>
+                            <option value="12350">iPhone 16 Pro 512GB - MVR 12,350</option>
+                            <option value="12770">iPhone 16 Pro 1TB - MVR 12,770</option>
+                            <option value="12770">iPhone 16 Pro Max 256GB - MVR 12,770</option>
+                            <option value="13180">iPhone 16 Pro Max 512GB - MVR 13,180</option>
+                            <option value="13460">iPhone 16 Pro Max 1TB - MVR 13,460</option>
+                        </optgroup>
+                        
+                        <!-- iPhone 17 Series -->
+                        <optgroup label="iPhone 17 Series">
+                            <option value="21750">iPhone 17 256GB - MVR 21,750</option>
+                            <option value="25950">iPhone 17 512GB - MVR 25,950</option>
+                            <option value="27500">iPhone 17 Air 256GB - MVR 27,500</option>
+                            <option value="32500">iPhone 17 Air 512GB - MVR 32,500</option>
+                            <option value="37500">iPhone 17 Air 1TB - MVR 37,500</option>
+                            <option value="29950">iPhone 17 Pro 256GB - MVR 29,950</option>
+                            <option value="34550">iPhone 17 Pro 512GB - MVR 34,550</option>
+                            <option value="39400">iPhone 17 Pro 1TB - MVR 39,400</option>
+                            <option value="33550">iPhone 17 Pro Max 256GB - MVR 33,550</option>
+                            <option value="37950">iPhone 17 Pro Max 512GB - MVR 37,950</option>
+                            <option value="42500">iPhone 17 Pro Max 1TB - MVR 42,500</option>
+                            <option value="54500">iPhone 17 Pro Max 2TB - MVR 54,500</option>
+                        </optgroup>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="trade-in-iphone">Trade-In iPhone Model:</label>
+                    <select id="trade-in-iphone">
+                        <option value="">-- Select Trade-In iPhone --</option>
+                        <optgroup label="iPhone 13 Series">
+                            <option value="2000">iPhone 13 128GB - MVR 2,000</option>
+                        </optgroup>
+                        
+                        <optgroup label="iPhone 14 Series">
+                            <option value="2200">iPhone 14 128GB - MVR 2,200</option>
+                            <option value="2300">iPhone 14 256GB - MVR 2,300</option>
+                            <option value="2400">iPhone 14 Plus 128GB - MVR 2,400</option>
+                            <option value="2500">iPhone 14 Plus 256GB - MVR 2,500</option>
+                            <option value="2600">iPhone 14 Plus 512GB - MVR 2,600</option>
+                            <option value="2700">iPhone 14 Pro 128GB - MVR 2,700</option>
+                            <option value="2800">iPhone 14 Pro 256GB - MVR 2,800</option>
+                            <option value="2900">iPhone 14 Pro 512GB - MVR 2,900</option>
+                            <option value="3000">iPhone 14 Pro 1TB - MVR 3,000</option>
+                            <option value="3100">iPhone 14 Pro Max 128GB - MVR 3,100</option>
+                            <option value="3200">iPhone 14 Pro Max 256GB - MVR 3,200</option>
+                            <option value="3300">iPhone 14 Pro Max 512GB - MVR 3,300</option>
+                            <option value="3400">iPhone 14 Pro Max 1TB - MVR 3,400</option>
+                        </optgroup>
+                        
+                        <optgroup label="iPhone 15 Series">
+                            <option value="3500">iPhone 15 128GB - MVR 3,500</option>
+                            <option value="3600">iPhone 15 256GB - MVR 3,600</option>
+                            <option value="3700">iPhone 15 512GB - MVR 3,700</option>
+                            <option value="3800">iPhone 15 Plus 128GB - MVR 3,800</option>
+                            <option value="3900">iPhone 15 Plus 256GB - MVR 3,900</option>
+                            <option value="4000">iPhone 15 Plus 512GB - MVR 4,000</option>
+                            <option value="4100">iPhone 15 Pro 128GB - MVR 4,100</option>
+                            <option value="4200">iPhone 15 Pro 256GB - MVR 4,200</option>
+                            <option value="4300">iPhone 15 Pro 512GB - MVR 4,300</option>
+                            <option value="4400">iPhone 15 Pro 1TB - MVR 4,400</option>
+                            <option value="4500">iPhone 15 Pro Max 256GB - MVR 4,500</option>
+                            <option value="4600">iPhone 15 Pro Max 512GB - MVR 4,600</option>
+                            <option value="4700">iPhone 15 Pro Max 1TB - MVR 4,700</option>
+                        </optgroup>
+                        
+                        <optgroup label="iPhone 16 Series">
+                            <option value="4800">iPhone 16 128GB - MVR 4,800</option>
+                            <option value="4900">iPhone 16 256GB - MVR 4,900</option>
+                            <option value="5000">iPhone 16 512GB - MVR 5,000</option>
+                            <option value="5100">iPhone 16 Plus 128GB - MVR 5,100</option>
+                            <option value="5200">iPhone 16 Plus 256GB - MVR 5,200</option>
+                            <option value="5300">iPhone 16 Plus 512GB - MVR 5,300</option>
+                            <option value="5400">iPhone 16 Pro 128GB - MVR 5,400</option>
+                            <option value="5500">iPhone 16 Pro 256GB - MVR 5,500</option>
+                            <option value="5600">iPhone 16 Pro 512GB - MVR 5,600</option>
+                            <option value="5700">iPhone 16 Pro 1TB - MVR 5,700</option>
+                            <option value="5800">iPhone 16 Pro Max 256GB - MVR 5,800</option>
+                            <option value="5900">iPhone 16 Pro Max 512GB - MVR 5,900</option>
+                            <option value="6000">iPhone 16 Pro Max 1TB - MVR 6,000</option>
+                        </optgroup>
+                    </select>
+                </div>
+                
+                <div class="bonus-note">
+                    <strong>Special Bonus:</strong> Get an extra MVR 800 when you trade in for any iPhone 17 model!
+                </div>
+                
+                <button id="calculate-btn" class="calculate-btn">Calculate Final Price</button>
+            </div>
+            
+            <div class="result-section">
+                <h2>Your Final Price</h2>
+                
+                <div class="price-display">
+                    <div class="price-label">Amount to Pay:</div>
+                    <div class="final-price" id="final-price">MVR 0</div>
+                    <div class="price-label">After trade-in value and bonus</div>
+                </div>
+                
+                <div class="breakdown hidden" id="breakdown">
+                    <div class="breakdown-item">
+                        <span>New iPhone Price:</span>
+                        <span id="new-price">MVR 0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Trade-In Value:</span>
+                        <span id="trade-value">- MVR 0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>iPhone 17 Bonus:</span>
+                        <span id="bonus-value">- MVR 0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Final Price:</span>
+                        <span id="total-price">MVR 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>iPhone Trade-In Calculator &copy; 2023 | All prices in Maldivian Rufiyaa (MVR)</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const newIphoneSelect = document.getElementById('new-iphone');
+            const tradeInIphoneSelect = document.getElementById('trade-in-iphone');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const finalPriceElement = document.getElementById('final-price');
+            const breakdownElement = document.getElementById('breakdown');
+            const newPriceElement = document.getElementById('new-price');
+            const tradeValueElement = document.getElementById('trade-value');
+            const bonusValueElement = document.getElementById('bonus-value');
+            const totalPriceElement = document.getElementById('total-price');
+            
+            calculateBtn.addEventListener('click', function() {
+                // Get selected values
+                const newIphonePrice = parseFloat(newIphoneSelect.value);
+                const tradeInValue = parseFloat(tradeInIphoneSelect.value);
+                
+                // Validate selections
+                if (isNaN(newIphonePrice) || newIphonePrice === 0) {
+                    alert('Please select a new iPhone model');
+                    return;
+                }
+                
+                if (isNaN(tradeInValue)) {
+                    alert('Please select a trade-in iPhone');
+                    return;
+                }
+                
+                // Check if it's an iPhone 17 for bonus
+                const newIphoneText = newIphoneSelect.options[newIphoneSelect.selectedIndex].text;
+                const isIphone17 = newIphoneText.includes('iPhone 17');
+                const bonusValue = isIphone17 ? 800 : 0;
+                
+                // Calculate final price
+                const finalPrice = newIphonePrice - tradeInValue - bonusValue;
+                
+                // Display results
+                finalPriceElement.textContent = `MVR ${finalPrice.toLocaleString()}`;
+                
+                // Show breakdown
+                breakdownElement.classList.remove('hidden');
+                newPriceElement.textContent = `MVR ${newIphonePrice.toLocaleString()}`;
+                tradeValueElement.textContent = `- MVR ${tradeInValue.toLocaleString()}`;
+                bonusValueElement.textContent = `- MVR ${bonusValue.toLocaleString()}`;
+                totalPriceElement.textContent = `MVR ${finalPrice.toLocaleString()}`;
+            });
+        });
+    </script>
+</body>
+</html>
